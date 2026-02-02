@@ -1,0 +1,60 @@
+from flask import Flask, render_template, request, redirect
+import mysql.connector
+
+app = Flask(__name__)
+
+# Database connection
+db_config = {
+    "host": "localhost",
+    "user": "notes_user",
+    "password": "StrongPassword123",
+    "database": "notes_db"
+}
+
+@app.route("/", methods=["GET", "POST"])
+def home():
+    conn = mysql.connector.connect(**db_config)
+    cursor = conn.cursor()
+
+    # Add new note
+    if request.method == "POST" and "note_text" in request.form:
+        title = request.form.get("title")
+        note_text = request.form.get("note_text")
+        if title and note_text:
+            cursor.execute("INSERT INTO notes (title, note_text) VALUES (%s, %s)", (title, note_text))
+            conn.commit()
+        return redirect("/")
+
+    # Fetch all notes
+    cursor.execute("SELECT id, title, note_text, created_at FROM notes ORDER BY created_at DESC")
+    notes = cursor.fetchall()
+
+    cursor.close()
+    conn.close()
+    return render_template("index.html", notes=notes)
+
+@app.route("/delete/<int:note_id>", methods=["POST"])
+def delete_note(note_id):
+    conn = mysql.connector.connect(**db_config)
+    cursor = conn.cursor()
+    cursor.execute("DELETE FROM notes WHERE id=%s", (note_id,))
+    conn.commit()
+    cursor.close()
+    conn.close()
+    return redirect("/")
+
+@app.route("/edit/<int:note_id>", methods=["POST"])
+def edit_note(note_id):
+    title = request.form.get("edit_title")
+    note_text = request.form.get("edit_note_text")
+    if title and note_text:
+        conn = mysql.connector.connect(**db_config)
+        cursor = conn.cursor()
+        cursor.execute("UPDATE notes SET title=%s, note_text=%s WHERE id=%s", (title, note_text, note_id))
+        conn.commit()
+        cursor.close()
+        conn.close()
+    return redirect("/")
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0")

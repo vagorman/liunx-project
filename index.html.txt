@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Notes App</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>My Notes App</h1>
+
+        <!-- Add new note -->
+        <form method="POST">
+            <input type="text" name="title" placeholder="Note title (e.g., Feb 2 Task)" required>
+            <input type="text" name="note_text" placeholder="Write your note here" required>
+            <button type="submit">Add Note</button>
+        </form>
+
+        <ul>
+            {% for note in notes %}
+            <li>
+                <div>
+                    <strong>{{ note[1] }}</strong> <em>({{ note[3].strftime('%Y-%m-%d %H:%M') }})</em><br>
+                    {{ note[2] }}
+                </div>
+
+                <!-- Edit note -->
+                <form method="POST" action="/edit/{{ note[0] }}" style="display:inline;">
+                    <input type="text" name="edit_title" placeholder="New title" required>
+                    <input type="text" name="edit_note_text" placeholder="New content" required>
+                    <button type="submit">Edit</button>
+                </form>
+
+                <!-- Delete note -->
+                <form method="POST" action="/delete/{{ note[0] }}" style="display:inline;">
+                    <button class="delete-btn" type="submit">Delete</button>
+                </form>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+</body>
+</html>
